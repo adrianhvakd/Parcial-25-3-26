@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dracula">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= typeof titulo !== 'undefined' ? titulo : 'Gestión de Días Festivos' %></title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body class="bg-base-200 min-h-screen flex flex-col">
+    <header>
+        <div class="navbar bg-base-100 shadow-sm px-4 lg:px-20">
+            <div class="flex-1">
+                <a href="/holidays" class="text-xl font-bold text-primary tracking-tighter">
+                    <i class="fas fa-calendar-alt mr-2"></i>HOLIDAYS
+                </a>
+            </div>
+            
+            <div class="flex-none gap-4">
+                <div class="dropdown dropdown-end" id="notificaciones-dropdown">
+                    <div tabindex="0" role="button" class="btn btn-ghost btn-circle">
+                        <div class="indicator">
+                            <i class="fa-solid fa-bell text-xl"></i>
+                            <span id="notif-count" class="indicator-item badge badge-secondary badge-sm hidden">0</span>
+                        </div>
+                    </div>
+                    <div tabindex="0" class="mt-3 z-1 card card-compact dropdown-content w-80 bg-base-100 shadow">
+                        <div class="card-body">
+                            <span id="notif-title" class="font-bold text-lg">0 Notificaciones</span>
+                            <div id="notif-list" class="max-h-64 overflow-y-auto flex flex-col gap-2">
+                                <p class="text-center py-4 text-base-content/50">No hay notificaciones nuevas</p>
+                            </div>
+                            <div class="card-actions">
+                                <button class="btn btn-primary btn-block btn-sm">Marcar como leídas</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <ul class="menu menu-horizontal px-1 font-medium">
+                    <li><a href="/holidays">Ver Lista</a></li>
+                </ul>
+                <a href="/holidays/form" class="btn btn-primary btn-sm rounded-lg">
+                    <i class="fas fa-plus mr-2"></i>Nuevo
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <main class="container mx-auto px-4 py-8 max-w-6xl grow">
+        <%- body %>
+    </main>
+
+    <footer class="footer footer-center p-10 bg-base-100 text-base-content">
+        <aside>
+            <p class="font-bold">Gestión de Días Festivos</p> 
+            <p>Copyright © 2026 - Todos los derechos reservados</p>
+        </aside>
+    </footer>
+
+    <script src="https://cdn.socket.io/4.8.3/socket.io.min.js"></script>
+    <script>
+        const socket = io();
+
+        // ELEMENTOS DEL DOM
+        const notifList = document.getElementById('notif-list');
+        const notifCount = document.getElementById('notif-count');
+        const notifTitle = document.getElementById('notif-title');
+
+        socket.on('connect', () => {
+            console.log("Conectado al servidor de tiempo real. ID:", socket.id);
+        });
+
+        // MANEJO DE NOTIFICACIONES
+        socket.on('Notificaciones', (notificaciones) => {
+            console.log("Notificaciones cargadas:", notificaciones);
+            actualizarNotificacionesUI(notificaciones);
+        });
+
+        function actualizarNotificacionesUI(notificaciones) {
+            // 1. Actualizar contador
+            const cantidad = notificaciones.length;
+            if (cantidad > 0) {
+                notifCount.innerText = cantidad;
+                notifCount.classList.remove('hidden');
+                notifTitle.innerText = `${cantidad} Notificaciones`;
+            } else {
+                notifCount.classList.add('hidden');
+                notifTitle.innerText = `Sin notificaciones`;
+            }
+
+            // 2. Limpiar lista actual
+            notifList.innerHTML = '';
+
+            // 3. Si no hay, poner mensaje vacío
+            if (cantidad === 0) {
+                notifList.innerHTML = '<p class="text-center py-4 text-base-content/50">No hay notificaciones nuevas</p>';
+                return;
+            }
+
+            // 4. Renderizar cada notificación con estilos de DaisyUI
+            notificaciones.forEach(noti => {
+                const item = document.createElement('div');
+                item.className = "flex items-start gap-3 p-2 rounded-lg hover:bg-base-200 transition-colors border-b border-base-content/10";
+                
+                // Formatear fecha simple
+                const fecha = new Date(noti.fecha).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+
+                item.innerHTML = `
+                    <div class="bg-primary/10 text-primary p-2 rounded-full">
+                        <i class="fa-solid ${noti.icon || 'fa-info-circle'}"></i>
+                    </div>
+                    <div class="flex-1 text-sm">
+                        <p class="font-semibold">${noti.titulo}</p>
+                        <p class="text-xs opacity-70">${noti.message}</p>
+                        <span class="text-[10px] opacity-50 uppercase font-bold">${fecha}</span>
+                    </div>
+                `;
+                notifList.appendChild(item);
+            });
+        }
+
+        // EVENTOS HOLIDAYS
+        socket.on('holiday:created', (holiday) => {
+            console.log("Holiday creado:", holiday);
+            window.location.reload();
+        });
+
+        socket.on('holiday:updated', (holiday) => {
+            console.log("Holiday actualizado:", holiday);
+            window.location.reload();
+        });
+
+        socket.on('holiday:completed', (holiday) => {
+            console.log("Holiday completado:", holiday);
+            window.location.reload();
+        });
+
+        socket.on('holiday:deleted', (data) => {
+            console.log("Holiday eliminado:", data);
+            const fila = document.querySelector(`tr[data-id="${data.id}"]`);
+            if (fila) {
+                fila.style.opacity = '0';
+                fila.style.transition = 'opacity 0.5s';
+                setTimeout(() => {
+                    fila.remove();
+                    const tbody = document.getElementById('holidays-table');
+                    if (tbody && tbody.children.length === 0) {
+                        location.reload();
+                    }
+                }, 500);
+            }
+        });
+
+    </script>
+</body>
+</html>

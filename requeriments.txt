@@ -1,0 +1,4 @@
+pnpm init -y
+pnpm install express
+pnpm add -D typescript ts-node-dev @types/node @types/express
+npx tsc --init

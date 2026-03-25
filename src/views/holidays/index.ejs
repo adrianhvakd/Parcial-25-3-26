@@ -1,0 +1,86 @@
+<div class="card bg-base-100 shadow-xl">
+    <div class="card-body">
+        <h2 class="card-title text-primary">
+            <i class="fas fa-calendar-alt mr-2"></i>Días Festivos
+            <span class="badge badge-secondary ml-2"><%= holidays.length %></span>
+        </h2>
+        
+        <div class="overflow-x-auto">
+            <table class="table table-zebra">
+                <thead>
+                    <tr>
+                        <th>Fecha</th>
+                        <th>Nombre</th>
+                        <th>Descripción</th>
+                        <th>Estado</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <% if (holidays.length === 0) { %>
+                        <tr>
+                            <td colspan="5" class="text-center py-8 text-base-content/50">
+                                <i class="fas fa-calendar-times text-4xl mb-2"></i>
+                                <p>No hay días festivos registrados</p>
+                                <a href="/holidays/form" class="btn btn-primary btn-sm mt-4">
+                                    <i class="fas fa-plus mr-2"></i>Crear primer holiday
+                                </a>
+                            </td>
+                        </tr>
+                    <% } else { %>
+                        <% holidays.forEach(function(holiday) { %>
+                            <tr data-id="<%= holiday.id %>" class="<%= holiday.isOfficial ? 'bg-success/10' : '' %>">
+                                <td class="font-mono"><%= new Date(holiday.date).toLocaleDateString('es-ES') %></td>
+                                <td class="font-semibold"><%= holiday.name %></td>
+                                <td><span class="text-sm text-base-content/70"><%= holiday.description || '-' %></span></td>
+                                <td>
+                                    <% if (holiday.isOfficial) { %>
+                                        <div class="badge badge-success gap-1"><i class="fas fa-check-circle"></i> Oficial</div>
+                                    <% } else { %>
+                                        <div class="badge badge-ghost">Pendiente</div>
+                                    <% } %>
+                                </td>
+                                <td>
+                                    <div class="flex gap-2">
+                                        <a href="/holidays/form/<%= holiday.id %>" class="btn btn-xs btn-info" title="Editar">
+                                            <i class="fas fa-edit"></i>
+                                        </a>
+
+                                        <% var btnClass = holiday.isOfficial ? 'btn-warning' : 'btn-success'; %>
+                                        <% var btnIcon = holiday.isOfficial ? 'fa-times' : 'fa-check'; %>
+                                        <% var btnTitle = holiday.isOfficial ? 'Quitar oficial' : 'Marcar como oficial'; %>
+                                        <form action="/holidays/<%= holiday.id %>/official" method="POST">
+                                            <button type="submit" class="btn btn-xs <%= btnClass %>" title="<%= btnTitle %>">
+                                                <i class="fas <%= btnIcon %>"></i>
+                                            </button>
+                                        </form>
+
+                                        <label for="delete_modal_<%= holiday.id %>" class="btn btn-xs btn-error" title="Eliminar">
+                                            <i class="fas fa-trash"></i>
+                                        </label>
+
+                                        <input type="checkbox" id="delete_modal_<%= holiday.id %>" class="modal-toggle" />
+
+                                        <div class="modal" role="dialog">
+                                            <div class="modal-box border-t-4 border-error">
+                                                <h3 class="font-bold text-lg text-error">¿Estás absolutamente seguro?</h3>
+                                                <p class="py-4">Vas a eliminar el día festivo <span class="font-bold">"<%= holiday.name %>"</span>. Esta acción no se puede deshacer.</p>
+                                                <div class="modal-action">
+                                                    <label for="delete_modal_<%= holiday.id %>" class="btn">Cancelar</label>
+                                                    <form action="/holidays/<%= holiday.id %>?_method=DELETE" method="POST">
+                                                        <button type="submit" class="btn btn-error text-white">Sí, eliminar ahora</button>
+                                                    </form>
+                                                </div>
+                                            </div>
+                                            <label class="modal-backdrop" for="delete_modal_<%= holiday.id %>">Close</label>
+                                        </div>
+                                    </div>
+                                </td>
+                            </tr>
+                        <% }); %>
+                    <% } %>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

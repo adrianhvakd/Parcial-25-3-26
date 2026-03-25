@@ -1,0 +1,68 @@
+<div class="max-w-2xl mx-auto">
+    <div class="card bg-base-100 shadow-xl">
+        <div class="card-body">
+            <h2 class="card-title text-primary">
+                <i class="fas <%= holiday ? 'fa-edit' : 'fa-plus-circle' %> mr-2"></i>
+                <%= holiday ? 'Editar' : 'Nuevo' %> Día Festivo
+            </h2>
+            
+            <% if (typeof errors !== 'undefined' && errors.length > 0) { %>
+                <div class="alert alert-error mb-4">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="stroke-current shrink-0 h-6 w-6" fill="none" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+                    <div>
+                        <% errors.forEach(function(error) { %>
+                            <p class="text-sm"><%= error %></p>
+                        <% }); %>
+                    </div>
+                </div>
+            <% } %>
+
+            <% const isEdit = holiday && holiday.id; %>
+            <form action="<%= isEdit ? '/holidays/' + holiday.id : '/holidays' %>" method="POST" class="flex flex-col gap-4">
+                <% if (isEdit) { %>
+                    <input type="hidden" name="_method" value="PUT">
+                <% } %>
+                
+                <div class="form-control">
+                    <label class="label">
+                        <span class="label-text font-semibold">Nombre *</span>
+                    </label>
+                    <input type="text" name="name" placeholder="Navidad" class="input input-bordered w-full" 
+                        required minlength="4" value="<%= holiday ? holiday.name : '' %>">
+                    <label class="label">
+                        <span class="label-text-alt text-xs opacity-60">Mínimo 4 caracteres</span>
+                    </label>
+                </div>
+                
+                <div class="form-control">
+                    <label class="label">
+                        <span class="label-text font-semibold">Fecha *</span>
+                    </label>
+                    <input type="date" name="date" class="input input-bordered w-full" 
+                        required value="<%= holiday ? new Date(holiday.date).toISOString().split('T')[0] : '' %>">
+                </div>
+                
+                <div class="form-control">
+                    <label class="label">
+                        <span class="label-text font-semibold">Descripción</span>
+                    </label>
+                    <textarea name="description" placeholder="Descripción opcional (máx 150 caracteres)" 
+                        class="textarea textarea-bordered" maxlength="150"><%= holiday ? holiday.description : '' %></textarea>
+                </div>
+                
+                <div class="flex gap-4 mt-4">
+                    <div class="form-control flex-1">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-save mr-2"></i><%= isEdit ? 'Actualizar' : 'Registrar' %>
+                        </button>
+                    </div>
+                    <div class="form-control">
+                        <a href="/holidays" class="btn btn-ghost">
+                            <i class="fas fa-times mr-2"></i>Cancelar
+                        </a>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

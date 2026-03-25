@@ -1,0 +1,1 @@
+{"version":3,"file":"Holiday.model.d.ts","sourceRoot":"","sources":["../../src/models/Holiday.model.ts"],"names":[],"mappings":"AAAA,OAAO,EAAkC,QAAQ,EAAoB,MAAM,SAAS,CAAC;AAErF,qBACa,OAAO;IAGhB,EAAE,EAAG,QAAQ,CAAC;IAGd,IAAI,EAAG,MAAM,CAAC;IAGd,IAAI,EAAG,IAAI,CAAC;IAGZ,WAAW,CAAC,EAAE,MAAM,CAAC;IAGrB,UAAU,EAAG,OAAO,CAAC;IAGrB,SAAS,EAAG,IAAI,CAAC;CACpB"}
